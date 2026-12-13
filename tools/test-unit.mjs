@@ -161,4 +161,18 @@ ok(!/claude|anthropic|chatgpt|openai|copilot|gemini|language model|ai-generated/
 for (const f of ['popup/popup.js', 'options/options.js', 'report/report.js', 'welcome/welcome.js', 'src/password-check.js', 'src/background.js', 'src/cookie-banner.js', 'src/unwrap-links.js']) ok(!/\.innerHTML\s*=/.test(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')), 'no innerHTML assignment in ' + f);
 ok(/DOMParser/.test(fs.readFileSync(new URL('../src/safe-html.js', import.meta.url), 'utf8')), 'safe-html parses markup in a separate document');
 for (const f of ['popup/popup.html', 'options/options.html', 'report/report.html', 'welcome/welcome.html']) ok(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').includes('src/safe-html.js'), 'safe-html loaded by ' + f);
+// pop-up tabs
+const pd = (url, click, listed) => S.popupDecision({ openerUrl: 'https://movies.example/browse', url, click, listed });
+ok(pd('https://ads.shop.com/x', { kind: 'other' }), 'a tab opened by clicking nothing in particular is closed');
+ok(pd('https://ads.shop.com/x', { kind: 'link', href: 'https://movies.example/film/1' }), 'a link on this site that opens another site is closed');
+ok(!pd('https://news.other.org/a', { kind: 'link', href: 'https://news.other.org/a' }), 'a link you clicked to another site stays');
+ok(!pd('https://t.co/abc', { kind: 'link', href: 'https://t.co/abc' }), 'an outgoing short link stays');
+ok(!pd('https://www.movies.example/help', { kind: 'other' }), 'the same site stays');
+ok(!pd('https://accounts.google.com/o/oauth2', { kind: 'other' }), 'Google sign-in stays');
+ok(!pd('https://www.paypal.com/checkoutnow', { kind: 'other' }), 'PayPal stays');
+ok(!pd('https://widget.vendor.net/share', { kind: 'control' }), 'a window from a button you pressed stays');
+ok(pd('https://bad.listed.net/p', { kind: 'control' }, (h) => h.endsWith('listed.net')), 'a listed pop-up address is closed even from a button');
+ok(!pd('https://ads.shop.com/x', null), 'with no click on the page nothing is closed');
+ok(!S.popupDecision({ openerUrl: 'chrome://newtab', url: 'https://a.com', click: { kind: 'other' } }), 'tabs from browser pages stay');
+
 console.log(`${n} checks passed, ${all.length} tracker domains`);

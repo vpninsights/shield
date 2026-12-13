@@ -12,6 +12,8 @@ Shield runs on your device. It has no account, no analytics, no advertising and 
 
 **Weekly report.** The extension keeps, for the last 30 days and on your device only, a count of trackers blocked per day, the companies behind them and how many times you visited each site, so it can show your weekly report. It is never sent to us. You can clear it by removing the extension. A Monday notification shows last week's total; you can turn it off in Settings.
 
+**Pop-up guard.** To tell a tab you asked for from one a page opened on its own, a small script notes the kind of thing you last clicked on a page, and for a link its address. This is held in memory for a few seconds inside the extension. It is not stored and never sent anywhere.
+
 **Data breach warning.** The extension contains a list of websites that have had public data breaches (from Have I Been Pwned, CC BY 4.0). It compares the site you are on with that list on your device. The sites you visit are not sent anywhere.
 
 **Fingerprint shield.** When on, a script changes what a page can read from your browser's canvas, audio and hardware settings. It runs on your device and sends nothing.

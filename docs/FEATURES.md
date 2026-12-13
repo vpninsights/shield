@@ -7,6 +7,7 @@ Made by [VPNInsights](https://vpninsights.com). MIT licence (see `LICENSE`, thir
 ## What it does
 - Blocks ads and trackers with EasyPrivacy and EasyList (CC BY-SA 3.0, see `NOTICE.md`) plus our own list of analytics, social trackers and session recorders (`data/lists.json`). The lists are bundled and update with each release.
 - Hides the empty boxes left where an ad was blocked (general rules only; skipped on paused sites).
+- Closes tabs a page opens on its own (pop-ups and pop-unders). Links you click, buttons you press, sign-in and payment windows stay. Can be switched off or allowed per site. Uses EasyList's pop-up domains too.
 - Removes tracking parts from links (utm_*, fbclid, gclid and 40 more).
 - Sends the Global Privacy Control signal and sets `navigator.globalPrivacyControl`.
 - NoScript-style script control per site: allow all, block other sites' scripts, block all. Allow or block single domains.

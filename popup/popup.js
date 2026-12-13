@@ -57,6 +57,7 @@ async function render() {
   const cookies = await cookieCount(host);
   $('#tiles').safeHTML = [['ban', tab.count || 0, 'Blocked'], ['building', co.length, 'Companies'], ['cookie', cookies, 'Cookies'], ['code', third, 'Scripts']].map(([i, n, l]) => `<div class="tile">${ic(i)}<b>${n}</b><small>${l}</small></div>`).join('');
   let notes = '';
+  if (tab.popup) notes += `<div class="note w">${ic('ban')}<div><b>Pop-up tab closed${tab.popup.n > 1 ? ` (${tab.popup.n})` : ''}</b><span>This page tried to open ${esc(tab.popup.host)}. <a href="#" id="allowPop">Allow pop-ups on this site</a></span></div></div>`;
   if (tab.banner) notes += `<div class="note">${ic('cookie')}<div><b>Cookie banner declined</b><span>Shield pressed "reject" for you on this page.</span></div></div>`;
   if (!paused && g.leaked) notes += `<div class="note w">${ic('warn')}<div><b>${g.leaked} known tracker${g.leaked === 1 ? ' is' : 's are'} still running</b><span>You allowed ${g.leaked === 1 ? 'it' : 'them'}, or the site's scripts are open. See the Trackers tab.</span></div></div>`;
   const br = S.breachFor(host);
@@ -68,6 +69,8 @@ async function render() {
   $('#seeAll').hidden = co.length <= 3; $('#seeAll').textContent = `See all ${co.length}`;
   $('#tPause').classList.toggle('on', !paused);
   $('#tBan').classList.toggle('on', settings.banners !== false);
+  $('#tPop').classList.toggle('on', settings.popups !== false && !cfg.popups);
+  $('#popNote').textContent = settings.popups === false ? 'Off' : cfg.popups ? 'Allowed on this site' : 'Closes tabs a page opens on its own';
   $('#banNote').textContent = settings.banners !== false ? 'Presses "reject" for you on the next page you open' : 'Off. Banners stay for you to answer';
   $('#tGpc').classList.toggle('on', !!settings.gpc);
   $('#tFp').classList.toggle('on', !!settings.fingerprint);
@@ -137,6 +140,8 @@ document.addEventListener('click', async (e) => {
   if (t.id === 'seeAll') { e.preventDefault(); tabName = 'trackers'; await render(); return; }
   if (t.id === 'tPause') return change({ type: 'pause', host, off: st.paused }, true);
   if (t.id === 'tBan') return change({ type: 'settings', patch: { banners: st.settings.banners === false } });
+  if (t.id === 'allowPop') { e.preventDefault(); return change({ type: 'setSite', host, patch: { popups: true } }); }
+  if (t.id === 'tPop') return st.cfg.popups ? change({ type: 'setSite', host, patch: { popups: false } }) : change({ type: 'settings', patch: { popups: st.settings.popups === false } });
   if (t.id === 'tFp') return change({ type: 'settings', patch: { fingerprint: !st.settings.fingerprint } });
   if (t.id === 'aReport') { e.preventDefault(); api.tabs.create({ url: api.runtime.getURL('report/report.html') }); window.close(); return; }
   if (t.id === 'tGpc') return change({ type: 'settings', patch: { gpc: !st.settings.gpc } });

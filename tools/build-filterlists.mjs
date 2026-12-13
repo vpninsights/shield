@@ -82,3 +82,8 @@ const blocks = [];
 for (let i = 0; i < sel.length; i += 500) blocks.push(sel.slice(i, i + 500).join(',\n') + ' { display: none !important; }');
 fs.writeFileSync(new URL('../rules/cosmetic.css', import.meta.url), '/* From EasyList (https://easylist.to/), CC BY-SA 3.0. Built by tools/build-filterlists.mjs. */\n' + blocks.join('\n') + '\n');
 console.log(`rules/cosmetic.css: ${sel.length} selectors that hide empty ad spaces`);
+
+// Pop-up tabs: the browser's blocking rules cannot close a tab, so the list's plain "this domain is a pop-up" lines go into a small lookup.
+const popups = [...new Set(all.map((l) => l.match(/^\|\|([a-z0-9.-]+)\^\$(?:third-party,)?popup(?:,third-party)?$/)).filter(Boolean).map((m) => m[1]))].sort();
+fs.writeFileSync(new URL('../src/popup-list.js', import.meta.url), `// From EasyList (https://easylist.to/), CC BY-SA 3.0. Built by tools/build-filterlists.mjs.\nglobalThis.SHIELD_POPUPS = new Set(${JSON.stringify(popups)});\n`);
+console.log(`src/popup-list.js: ${popups.length} pop-up domains`);

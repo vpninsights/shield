@@ -1,6 +1,6 @@
 // VPNInsights Shield. Made by VPNInsights. MIT licence, see LICENSE.
 // VPNInsights Shield: background. Runs as a service worker in Chrome, Edge and Brave, and as an event page in Firefox.
-if (typeof importScripts === 'function') { try { importScripts('categories.js', 'breaches.js', 'shared.js'); } catch (e) { /* Firefox loads these through manifest scripts */ } }
+if (typeof importScripts === 'function') { try { importScripts('categories.js', 'breaches.js', 'popup-list.js', 'shared.js'); } catch (e) { /* Firefox loads these through manifest scripts */ } }
 const api = globalThis.browser || globalThis.chrome;
 const S = globalThis.Shield;
 
@@ -134,6 +134,7 @@ async function applyFingerprint() {
 async function applyPageScripts() {
   const want = [
     ['pwned-check', !!settings.pwned, { id: 'pwned-check', matches: ['http://*/*', 'https://*/*'], js: ['src/password-check.js'], runAt: 'document_idle', allFrames: false, persistAcrossSessions: true }],
+    ['popup-guard', settings.popups !== false, { id: 'popup-guard', matches: ['http://*/*', 'https://*/*'], js: ['src/popup-guard.js'], runAt: 'document_start', allFrames: true, persistAcrossSessions: true }],
     ['unwrap-links', settings.unwrap !== false, { id: 'unwrap-links', matches: ['http://*/*', 'https://*/*'], js: ['src/shared.js', 'src/unwrap-links.js'], runAt: 'document_start', allFrames: true, persistAcrossSessions: true }],
   ];
   for (const [id, on, def] of want) {
@@ -233,6 +234,41 @@ api.tabs.onUpdated.addListener((tabId, info, tab) => {
   }
 });
 
+// ------------------------------------------------------------------ pop-up tabs a page opens on its own
+const lastClick = {};      // tab id -> what the person last clicked there
+const newTabs = {};        // a tab opened by a page, waiting for its first web address
+const listedPopup = (host) => { const set = globalThis.SHIELD_POPUPS; if (!set) return false; const p = host.split('.'); for (let i = 0; i < p.length - 1; i++) if (set.has(p.slice(i).join('.'))) return true; return false; };
+
+api.tabs.onCreated.addListener((tab) => {
+  const opener = tab.openerTabId;
+  if (opener === undefined) return;
+  const click = lastClick[opener];
+  if (!click || Date.now() - click.at > 4000) return;   // no click just before: you opened it from the browser itself
+  newTabs[tab.id] = { opener, click };
+  judge(tab.id, tab.pendingUrl || tab.url);
+});
+api.tabs.onUpdated.addListener((tabId, info, tab) => { if (newTabs[tabId]) judge(tabId, info.url || tab.pendingUrl || tab.url); });
+
+function judge(tabId, url) {
+  const w = newTabs[tabId];
+  if (!w || !S.hostOf(url || '')) return;                // still blank: wait for the real address
+  delete newTabs[tabId];
+  quiet((async () => {
+    await init();
+    if (settings.popups === false) return;
+    const opener = await api.tabs.get(w.opener);
+    const host = S.hostOf(opener.url || '');
+    const cfg = settings.sites[host] || {};
+    if (cfg.popups || S.isPaused(cfg)) return;           // you allowed pop-ups here, or paused the site
+    if (!S.popupDecision({ openerUrl: opener.url, url, click: w.click, listed: listedPopup })) return;
+    await api.tabs.remove(tabId);
+    await quiet(api.tabs.update(w.opener, { active: true }));
+    const d = tabData[w.opener] || (tabData[w.opener] = { host, count: 0, by: {}, blocked: [], scripts: {} });
+    d.popup = { host: S.hostOf(url), n: ((d.popup && d.popup.n) || 0) + 1 };
+    persistTabs();
+  })());
+}
+
 // ------------------------------------------------------------------ cleanup when the last tab of a site closes
 async function cleanSite(site, everything) {
   try {
@@ -316,7 +352,7 @@ async function pwnedRange(prefix) {
 
 // ------------------------------------------------------------------ messages from the popup and the settings page
 function siteCfg(h) { return settings.sites[h] || (settings.sites[h] = {}); }
-function tidy(h) { const c = settings.sites[h]; if (c && !c.paused && !c.js && !(c.allow || []).length && !(c.block || []).length) delete settings.sites[h]; }
+function tidy(h) { const c = settings.sites[h]; if (c && !c.paused && !c.js && !c.popups && !(c.allow || []).length && !(c.block || []).length) delete settings.sites[h]; }
 
 async function handle(msg, _sender) {
   await init();
@@ -351,6 +387,10 @@ async function handle(msg, _sender) {
     }
     case 'removeSite': { delete settings.sites[msg.host]; break; }
     case 'replace': { settings = S.mergeSettings(msg.settings); break; }
+    case 'click': {
+      if (_sender && _sender.tab && _sender.tab.id >= 0) lastClick[_sender.tab.id] = { kind: msg.kind, href: msg.href || '', at: Date.now() };
+      return { ok: true };
+    }
     case 'bannerDeclined': {
       if (!_sender || !_sender.tab || _sender.tab.id < 0) return null;
       const d = tabData[_sender.tab.id] || (tabData[_sender.tab.id] = { host: S.hostOf(_sender.tab.url || ''), count: 0, by: {}, blocked: [], scripts: {} });

@@ -11,6 +11,7 @@
     referer: false,        // drop the Referer sent to other sites (can break image hotlink checks)
     gpc: true,             // Global Privacy Control
     banners: true,         // decline cookie banners for you
+    popups: true,          // close tabs a page opens on its own
     fingerprint: false,    // hide canvas, audio and hardware probes (on in Strict)
     weekly: true,          // a notification each Monday with last week's numbers
     pwned: false,          // warn when a password you type is in a known breach (opt in; sends 5 characters of a hash to Have I Been Pwned)
@@ -268,7 +269,23 @@
     return { trackers: !!s.blocking, easyprivacy: !!s.blocking, easylist: !!s.blocking, params: !!s.params, gpc: !!s.gpc, https: !!s.https, referer: !!s.referer, amp: !!s.unwrap };
   }
 
-  const api = { SITE, DEFAULTS, LEVELS, mergeSettings, hostOf, siteOf, categoryOf, companyOf, cleanUrl, gradePage, dayKey, addBlocked, addVisit, addBanner, trimReport, shiftDay, streakOf, weekSummary, pickTip, breachFor, parseRuleList, buildCustomRules, unwrapUrl, REDIRECTORS, isPaused, buildDynamicRules, enabledRulesets };
+  // ---------------------------------------------------------------- pop-up tabs
+  // Sign-in and payment windows that sites open from their own buttons. Never closed.
+  const POPUP_SAFE = ['accounts.google.com', 'appleid.apple.com', 'facebook.com', 'github.com', 'login.microsoftonline.com', 'login.live.com', 'paypal.com', 'stripe.com', 'x.com', 'twitter.com', 'linkedin.com', 'discord.com', 'steamcommunity.com', 'auth0.com', 'okta.com', 'paddle.com', 'razorpay.com', 'adyen.com', 'klarna.com', 'pay.google.com'];
+  const under = (host, d) => host === d || host.endsWith('.' + d);
+  /** Should a tab the page opened be closed? `click` is what the person last clicked: { kind: 'link'|'control'|'other', href }. */
+  function popupDecision({ openerUrl, url, click, listed }) {
+    const from = hostOf(openerUrl), to = hostOf(url);
+    if (!from || !to || !click) return false;                       // not a web page, or no click on the page: leave it alone
+    if (siteOf(from) === siteOf(to)) return false;                  // the same site
+    if (POPUP_SAFE.some((d) => under(to, d))) return false;         // sign-in and payments
+    if (listed && listed(to)) return true;                          // on EasyList's pop-up list
+    if (click.kind === 'control') return false;                     // you pressed a button
+    if (click.kind === 'link') { const h = hostOf(click.href); return !!h && siteOf(h) === siteOf(from); }   // a link on this site that opened somewhere else
+    return true;                                                    // you clicked nothing in particular
+  }
+
+  const api = { popupDecision, SITE, DEFAULTS, LEVELS, mergeSettings, hostOf, siteOf, categoryOf, companyOf, cleanUrl, gradePage, dayKey, addBlocked, addVisit, addBanner, trimReport, shiftDay, streakOf, weekSummary, pickTip, breachFor, parseRuleList, buildCustomRules, unwrapUrl, REDIRECTORS, isPaused, buildDynamicRules, enabledRulesets };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Shield = api;
 })(typeof globalThis !== 'undefined' ? globalThis : self);
