@@ -111,7 +111,7 @@ async function applyCosmetic() {
     const have = await api.scripting.getRegisteredContentScripts({ ids: ['cosmetic'] });
     if (have.length) await api.scripting.unregisterContentScripts({ ids: ['cosmetic'] });
     if (!settings.blocking) return;
-    const exclude = Object.entries(settings.sites).filter(([, c]) => S.isPaused(c)).flatMap(([h]) => [`*://${h}/*`]);
+    const exclude = Object.entries(settings.sites).filter(([, c]) => S.isPaused(c) || c.noCosmetic).flatMap(([h]) => [`*://${h}/*`]);
     const script = { id: 'cosmetic', matches: ['http://*/*', 'https://*/*'], css: ['rules/cosmetic.css'], runAt: 'document_start', allFrames: true, persistAcrossSessions: true };
     if (exclude.length) script.excludeMatches = exclude;
     await api.scripting.registerContentScripts([script]);
@@ -352,7 +352,7 @@ async function pwnedRange(prefix) {
 
 // ------------------------------------------------------------------ messages from the popup and the settings page
 function siteCfg(h) { return settings.sites[h] || (settings.sites[h] = {}); }
-function tidy(h) { const c = settings.sites[h]; if (c && !c.paused && !c.js && !c.popups && !(c.allow || []).length && !(c.block || []).length) delete settings.sites[h]; }
+function tidy(h) { const c = settings.sites[h]; if (c && !c.paused && !c.js && !c.popups && !c.noCosmetic && !(c.allow || []).length && !(c.block || []).length) delete settings.sites[h]; }
 
 async function handle(msg, _sender) {
   await init();

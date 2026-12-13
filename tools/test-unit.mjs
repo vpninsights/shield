@@ -39,7 +39,7 @@ ok(S.isPaused({ paused: true, pausedUntil: 50 }, 10) && !S.isPaused({ paused: tr
 
 // the static rule files
 const VALID = new Set(['block', 'allow', 'allowAllRequests', 'redirect', 'upgradeScheme', 'modifyHeaders']);
-for (const f of ['trackers', 'params', 'gpc', 'https', 'referer', 'easyprivacy', 'easylist']) {
+for (const f of ['trackers', 'params', 'gpc', 'https', 'referer', 'easyprivacy', 'easylist', 'stubs']) {
   const r = J(`rules/${f}.json`);
   ok(Array.isArray(r) && r.length > 0, f + ' not empty');
   ok(idsUnique(r), f + ' unique ids');
@@ -64,7 +64,7 @@ ok(J('rules/params.json')[0].action.redirect.transform.queryTransform.removePara
 
 // manifest
 const m = J('manifest.json');
-ok(m.manifest_version === 3 && m.declarative_net_request.rule_resources.length === 8, 'manifest');
+ok(m.manifest_version === 3 && m.declarative_net_request.rule_resources.length === 9, 'manifest');
 for (const r of m.declarative_net_request.rule_resources) ok(fs.existsSync(new URL('../' + r.path, import.meta.url)), 'ruleset file ' + r.path);
 for (const p of Object.values(m.icons)) ok(fs.existsSync(new URL('../' + p, import.meta.url)), 'icon ' + p);
 ok(!m.background.scripts && !m.browser_specific_settings, 'Chrome manifest has no Firefox-only keys');

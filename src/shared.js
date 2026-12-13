@@ -266,7 +266,7 @@
 
   // Which of the static rule files should be on.
   function enabledRulesets(s) {
-    return { trackers: !!s.blocking, easyprivacy: !!s.blocking, easylist: !!s.blocking, params: !!s.params, gpc: !!s.gpc, https: !!s.https, referer: !!s.referer, amp: !!s.unwrap };
+    return { trackers: !!s.blocking, easyprivacy: !!s.blocking, easylist: !!s.blocking, stubs: !!s.blocking, params: !!s.params, gpc: !!s.gpc, https: !!s.https, referer: !!s.referer, amp: !!s.unwrap };
   }
 
   // ---------------------------------------------------------------- pop-up tabs

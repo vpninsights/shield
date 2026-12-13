@@ -1,0 +1,82 @@
+[
+ {
+  "id": 1,
+  "priority": 810,
+  "action": {
+   "type": "redirect",
+   "redirect": {
+    "extensionPath": "/src/stubs/adsbygoogle.js"
+   }
+  },
+  "condition": {
+   "urlFilter": "||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "resourceTypes": [
+    "script"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "priority": 810,
+  "action": {
+   "type": "redirect",
+   "redirect": {
+    "extensionPath": "/src/stubs/gpt.js"
+   }
+  },
+  "condition": {
+   "urlFilter": "||securepubads.g.doubleclick.net/tag/js/gpt.js",
+   "resourceTypes": [
+    "script"
+   ]
+  }
+ },
+ {
+  "id": 3,
+  "priority": 810,
+  "action": {
+   "type": "redirect",
+   "redirect": {
+    "extensionPath": "/src/stubs/gpt.js"
+   }
+  },
+  "condition": {
+   "urlFilter": "||www.googletagservices.com/tag/js/gpt.js",
+   "resourceTypes": [
+    "script"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "priority": 810,
+  "action": {
+   "type": "redirect",
+   "redirect": {
+    "extensionPath": "/src/stubs/analytics.js"
+   }
+  },
+  "condition": {
+   "urlFilter": "||www.google-analytics.com/analytics.js",
+   "resourceTypes": [
+    "script"
+   ]
+  }
+ },
+ {
+  "id": 5,
+  "priority": 810,
+  "action": {
+   "type": "redirect",
+   "redirect": {
+    "extensionPath": "/src/stubs/analytics.js"
+   }
+  },
+  "condition": {
+   "urlFilter": "||www.googletagmanager.com/gtag/js",
+   "resourceTypes": [
+    "script"
+   ]
+  }
+ }
+]

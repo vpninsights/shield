@@ -41,3 +41,13 @@ const comp = {}; for (const [name, ds] of Object.entries(C)) { if (name.startsWi
 fs.appendFileSync(new URL('../src/categories.js', import.meta.url), `const SHIELD_COMPANIES = ${JSON.stringify(comp)};\nconst SHIELD_PARAMS = ${JSON.stringify(clean(L.params))};\n`);
 const n = Object.keys(map).length;
 console.log(`trackers: ${n} domains in ${CATS.length} groups, ${clean(L.params).length} link parameters`);
+
+// Stand-ins: a harmless local copy instead of a failed load for the ad and analytics scripts that sites check for.
+const stub = (id, urlFilter, file) => ({ id, priority: 810, action: { type: 'redirect', redirect: { extensionPath: '/src/stubs/' + file } }, condition: { urlFilter, resourceTypes: ['script'] } });
+out('rules/stubs.json', [
+  stub(1, '||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', 'adsbygoogle.js'),
+  stub(2, '||securepubads.g.doubleclick.net/tag/js/gpt.js', 'gpt.js'),
+  stub(3, '||www.googletagservices.com/tag/js/gpt.js', 'gpt.js'),
+  stub(4, '||www.google-analytics.com/analytics.js', 'analytics.js'),
+  stub(5, '||www.googletagmanager.com/gtag/js', 'analytics.js'),
+]);

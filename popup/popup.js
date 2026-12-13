@@ -40,9 +40,21 @@ async function render() {
   const { host, supported, settings, cfg, paused, tab } = st;
   const na = !supported;
   $('#main').hidden = na; $('#tabs').hidden = na; $('#na').hidden = !na;
-  if (na) { $('#host').textContent = 'This page'; $('#state').textContent = 'Not available'; $('#state').className = 'pill off'; return; }
+  if (na) { $('#sw').hidden = true; $('#sbar').hidden = true; $('#offbox').hidden = true; $('#state').hidden = false; $('#host').textContent = 'This page'; $('#state').textContent = 'Not available'; $('#state').className = 'pill off'; return; }
   $('#host').textContent = host;
-  $('#state').safeHTML = paused ? 'Paused' : ic('check') + ' Protected'; $('#state').className = 'pill' + (paused ? ' off' : '');
+  // The switch at the top: off means this site is left alone until you switch it back on (or for 10 minutes).
+  $('#state').hidden = true; $('#sw').hidden = false;
+  $('#sw').setAttribute('aria-checked', String(!paused)); $('#swText').textContent = paused ? 'OFF' : 'ON';
+  document.body.classList.toggle('isoff', paused);
+  $('#sbar').hidden = false;
+  $('#sbar').safeHTML = paused ? '<button id="bResume" class="p">Turn protection back on</button>'
+    : '<button id="bTen">Pause for 10 minutes</button><button id="bDetect">Site detects my blocker?</button>';
+  $('#offbox').hidden = !paused;
+  if (paused) {
+    const until = cfg.pausedUntil ? new Date(cfg.pausedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    $('#offbox').safeHTML = `<b>Shield is off on this site</b><p>Ads and trackers are allowed here. ${until ? `It turns back on at ${esc(until)}.` : 'This site stays off until you turn it back on.'}</p>`;
+    $('#main').hidden = true; $('#tabs').hidden = true;
+  }
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tabName));
   document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + tabName));
 
@@ -57,6 +69,7 @@ async function render() {
   const cookies = await cookieCount(host);
   $('#tiles').safeHTML = [['ban', tab.count || 0, 'Blocked'], ['building', co.length, 'Companies'], ['cookie', cookies, 'Cookies'], ['code', third, 'Scripts']].map(([i, n, l]) => `<div class="tile">${ic(i)}<b>${n}</b><small>${l}</small></div>`).join('');
   let notes = '';
+  if (cfg.noCosmetic) notes += `<div class="note w">${ic('warn')}<div><b>Ad-box hiding is off on this site</b><span>Still seeing the warning? Press "Site detects my blocker?" again to turn Shield off here.</span></div></div>`;
   if (tab.popup) notes += `<div class="note w">${ic('ban')}<div><b>Pop-up tab closed${tab.popup.n > 1 ? ` (${tab.popup.n})` : ''}</b><span>This page tried to open ${esc(tab.popup.host)}. <a href="#" id="allowPop">Allow pop-ups on this site</a></span></div></div>`;
   if (tab.banner) notes += `<div class="note">${ic('cookie')}<div><b>Cookie banner declined</b><span>Shield pressed "reject" for you on this page.</span></div></div>`;
   if (!paused && g.leaked) notes += `<div class="note w">${ic('warn')}<div><b>${g.leaked} known tracker${g.leaked === 1 ? ' is' : 's are'} still running</b><span>You allowed ${g.leaked === 1 ? 'it' : 'them'}, or the site's scripts are open. See the Trackers tab.</span></div></div>`;
@@ -67,7 +80,6 @@ async function render() {
     ? co.slice(0, 3).map((c) => `<div class="t"><div class="ic">${ic(CAT_ICON[c.cat] || 'ban')}</div><div class="nm"><b>${esc(c.name)}</b><small>${CAT_NAME[c.cat] || c.cat} · ${c.n} request${c.n === 1 ? '' : 's'}</small></div><span class="tag">${ic('check2')}Blocked</span></div>`).join('')
     : `<p class="mut sm">${paused ? 'Nothing is blocked while protection is off.' : 'Nothing blocked yet. Reload the page to see what it tries.'}</p>`;
   $('#seeAll').hidden = co.length <= 3; $('#seeAll').textContent = `See all ${co.length}`;
-  $('#tPause').classList.toggle('on', !paused);
   $('#tBan').classList.toggle('on', settings.banners !== false);
   $('#tPop').classList.toggle('on', settings.popups !== false && !cfg.popups);
   $('#popNote').textContent = settings.popups === false ? 'Off' : cfg.popups ? 'Allowed on this site' : 'Closes tabs a page opens on its own';
@@ -138,7 +150,11 @@ document.addEventListener('click', async (e) => {
   const host = st.host;
   if (t.dataset.tab) { tabName = t.dataset.tab; await render(); return; }
   if (t.id === 'seeAll') { e.preventDefault(); tabName = 'trackers'; await render(); return; }
-  if (t.id === 'tPause') return change({ type: 'pause', host, off: st.paused }, true);
+  if (t.id === 'sw') return change({ type: 'pause', host, off: st.paused }, true);
+  if (t.id === 'bResume') return change({ type: 'pause', host, off: true }, true);
+  if (t.id === 'bTen') return change({ type: 'pause', host, minutes: 10 }, true);
+  // A site that complains about a blocker: first stop hiding ad boxes there; if it still complains, switch Shield off for it.
+  if (t.id === 'bDetect') return st.cfg.noCosmetic ? change({ type: 'pause', host }, true) : change({ type: 'setSite', host, patch: { noCosmetic: true } }, true);
   if (t.id === 'tBan') return change({ type: 'settings', patch: { banners: st.settings.banners === false } });
   if (t.id === 'allowPop') { e.preventDefault(); return change({ type: 'setSite', host, patch: { popups: true } }); }
   if (t.id === 'tPop') return st.cfg.popups ? change({ type: 'setSite', host, patch: { popups: false } }) : change({ type: 'settings', patch: { popups: st.settings.popups === false } });

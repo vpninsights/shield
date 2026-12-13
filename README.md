@@ -23,6 +23,7 @@ You can also load it yourself, see [Try it from source](#try-it-from-source).
 
 - **Blocks ads and trackers** with the EasyPrivacy and EasyList public lists plus our own list of trackers and session recorders, using the browser's own blocking rules (declarativeNetRequest).
 - **Hides the empty boxes** left where an ad was blocked.
+- **One switch per site** at the top of the popup, plus a 10-minute pause and a "Site detects my blocker?" button.
 - **Closes pop-up tabs** a page opens on its own, and leaves sign-in and payment windows alone.
 - **Rejects cookie banners.** It presses "reject all" or "necessary only" on common consent pop-ups and never presses accept.
 - **Opens the real link.** It skips redirect links (Google, Facebook, YouTube and others), removes tracking parts such as `utm_` and `fbclid`, and opens AMP pages as the real page.

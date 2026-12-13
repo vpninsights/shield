@@ -77,7 +77,9 @@ fs.writeFileSync(new URL('../rules/lists-version.txt', import.meta.url), note.jo
 const all = fs.readFileSync(path.join(dir, 'easylist.txt'), 'utf8').split(/\r?\n/);
 const simple = /^[#.][A-Za-z_-][A-Za-z0-9_-]*$/;
 const off = new Set(all.filter((l) => l.startsWith('#@#')).map((l) => l.slice(3)));
-const sel = [...new Set(all.filter((l) => l.startsWith('##')).map((l) => l.slice(2)).filter((x) => simple.test(x) && !off.has(x)))].sort();
+// Names that anti-blocker scripts plant as bait: hiding them is what gives a blocker away, so they are left alone.
+const BAIT = new Set(['adsbox', 'ads-box', 'ad-box', 'ad_box', 'adbox', 'adsbox-bait', 'ad-banner', 'ad_banner', 'adbanner', 'adBanner', 'ad-placement', 'ad-placeholder', 'ad-unit', 'adunit', 'ad-space', 'adspace', 'textads', 'text-ad', 'banner-ads', 'banner_ads', 'banner-ad', 'pub_300x250', 'pub_300x250m', 'pub_728x90', 'adsbygoogle', 'adtest', 'ad-test', 'adblock-bait', 'ads', 'ad']);
+const sel = [...new Set(all.filter((l) => l.startsWith('##')).map((l) => l.slice(2)).filter((x) => simple.test(x) && !off.has(x) && !BAIT.has(x.slice(1))))].sort();
 const blocks = [];
 for (let i = 0; i < sel.length; i += 500) blocks.push(sel.slice(i, i + 500).join(',\n') + ' { display: none !important; }');
 fs.writeFileSync(new URL('../rules/cosmetic.css', import.meta.url), '/* From EasyList (https://easylist.to/), CC BY-SA 3.0. Built by tools/build-filterlists.mjs. */\n' + blocks.join('\n') + '\n');

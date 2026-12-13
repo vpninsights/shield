@@ -60,6 +60,11 @@
         "path": "rules/easylist.json"
       },
       {
+        "id": "stubs",
+        "enabled": true,
+        "path": "rules/stubs.json"
+      },
+      {
         "id": "params",
         "enabled": true,
         "path": "rules/params.json"
@@ -85,5 +90,18 @@
         "path": "rules/amp.json"
       }
     ]
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/stubs/adsbygoogle.js",
+        "src/stubs/gpt.js",
+        "src/stubs/analytics.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": true
+    }
+  ]
 }

@@ -14,6 +14,7 @@ for (const target of ['chrome', 'firefox']) {
     mm.background = { scripts: ['src/categories.js', 'src/breaches.js', 'src/popup-list.js', 'src/shared.js', 'src/background.js'] };
     mm.browser_specific_settings = { gecko: { id: 'shield@vpninsights.com', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } }, gecko_android: { strict_min_version: '142.0' } };
     delete mm.minimum_chrome_version;
+    for (const w of mm.web_accessible_resources || []) delete w.use_dynamic_url;   // Chrome-only key
   }
   fs.writeFileSync(path.join(tmp, 'manifest.json'), JSON.stringify(mm, null, 2));
   const out = path.join(root, 'dist', `vpninsights-shield-${m.version}-${target}.zip`);

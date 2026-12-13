@@ -11,7 +11,9 @@ Made by [VPNInsights](https://vpninsights.com). MIT licence (see `LICENSE`, thir
 - Removes tracking parts from links (utm_*, fbclid, gclid and 40 more).
 - Sends the Global Privacy Control signal and sets `navigator.globalPrivacyControl`.
 - NoScript-style script control per site: allow all, block other sites' scripts, block all. Allow or block single domains.
-- Pause protection on one site, for 10 minutes or until you turn it back on.
+- Big on/off switch at the top of the popup: off keeps Shield off on that site until you turn it back on. "Pause for 10 minutes" turns it off for a short visit.
+- "Site detects my blocker?": the first press stops hiding ad boxes on that site and reloads; if the site still complains, the second press turns Shield off there.
+- Harmless stand-ins (`src/stubs/`) for the common Google ad and analytics scripts, so pages that check for them do not break. Nothing is sent to Google. Bait boxes that sites use to test for blockers are left visible. This does not make Shield undetectable.
 - Hides WebRTC local addresses, and clears cookies when the last tab of a site closes (optional).
 - Privacy grade (A to F) for each page, and a list of the companies tracking you, grouped (Google, Meta, Criteo...).
 - Declines cookie banners: presses "reject all" or "necessary only" on common consent boxes, never "accept" (`src/cookie-banner.js`).

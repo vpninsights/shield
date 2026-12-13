@@ -3,8 +3,10 @@
 <body>
 <header>
   <div class="brand"><img class="logo" src="../icons/icon48.png" alt="" width="30" height="30"><div><b>Shield</b><span id="host">...</span></div></div>
-  <span id="state" class="pill">...</span>
+  <span id="state" class="pill" hidden>...</span><button id="sw" class="hsw" role="switch" aria-checked="true" aria-label="Shield on this site"><b id="swText">ON</b><i></i></button>
 </header>
+<div class="sbar" id="sbar" hidden></div>
+<div class="offbox" id="offbox" hidden></div>
 <nav class="tabs" id="tabs" hidden>
   <button data-tab="shield" class="on"><i data-ic="shield"></i>Shield</button>
   <button data-tab="trackers"><i data-ic="eye"></i>Trackers</button>
@@ -18,7 +20,6 @@
     <div id="notes"></div>
     <div><div class="sec"><span>Who is tracking you here</span><a href="#" id="seeAll">See all</a></div><div class="trk" id="topco"></div></div>
     <div class="ctl">
-      <div class="c"><div class="l"><i data-ic="power"></i><div><b>Protection on this site</b><small>Pause it if a page breaks</small></div></div><button id="tPause" class="tg" aria-label="Protection on this site"></button></div>
       <div class="c"><div class="l"><i data-ic="cookie"></i><div><b>Decline cookie banners</b><small id="banNote">Presses "reject" for you</small></div></div><button id="tBan" class="tg" aria-label="Decline cookie banners"></button></div>
       <div class="c"><div class="l"><i data-ic="ban"></i><div><b>Block pop-up tabs</b><small id="popNote">Closes tabs a page opens on its own</small></div></div><button id="tPop" class="tg" aria-label="Block pop-up tabs"></button></div>
       <div class="c"><div class="l"><i data-ic="fp"></i><div><b>Fingerprint shield</b><small id="fpNote">Hides canvas, audio and hardware probes</small></div></div><button id="tFp" class="tg" aria-label="Fingerprint shield"></button></div>
