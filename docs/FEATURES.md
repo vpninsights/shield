@@ -11,6 +11,7 @@ Made by [VPNInsights](https://vpninsights.com). MIT licence (see `LICENSE`, thir
 - Removes tracking parts from links (utm_*, fbclid, gclid and 40 more).
 - Sends the Global Privacy Control signal and sets `navigator.globalPrivacyControl`.
 - NoScript-style script control per site: allow all, block other sites' scripts, block all. Allow or block single domains.
+- Blocks most YouTube video ads in the browser (`src/yt-ads.js`): removes ad instructions from the video data, skips an ad that still starts, hides sponsored boxes. Has its own switch, shown in the popup on YouTube. YouTube changes often, so some ads can get through. Not for the phone or TV apps.
 - Big on/off switch at the top of the popup: off keeps Shield off on that site until you turn it back on. "Pause for 10 minutes" turns it off for a short visit.
 - "Site detects my blocker?": the first press stops hiding ad boxes on that site and reloads; if the site still complains, the second press turns Shield off there.
 - Harmless stand-ins (`src/stubs/`) for the common Google ad and analytics scripts, so pages that check for them do not break. Nothing is sent to Google. Bait boxes that sites use to test for blockers are left visible. This does not make Shield undetectable.

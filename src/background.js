@@ -118,6 +118,19 @@ async function applyCosmetic() {
   } catch (e) { console.debug('cosmetic', e); }
 }
 
+// YouTube video ads. Follows the blocking switch and leaves paused sites alone.
+async function applyYouTube() {
+  try {
+    const have = await api.scripting.getRegisteredContentScripts({ ids: ['yt-ads'] });
+    if (have.length) await api.scripting.unregisterContentScripts({ ids: ['yt-ads'] });
+    if (!settings.blocking || settings.ytAds === false) return;
+    const exclude = Object.entries(settings.sites).filter(([, c]) => S.isPaused(c) || c.noCosmetic).flatMap(([h]) => [`*://${h}/*`]);
+    const script = { id: 'yt-ads', matches: ['*://*.youtube.com/*', '*://*.youtube-nocookie.com/*'], js: ['src/yt-ads.js'], runAt: 'document_start', world: 'MAIN', allFrames: true, persistAcrossSessions: true };
+    if (exclude.length) script.excludeMatches = exclude;
+    await api.scripting.registerContentScripts([script]);
+  } catch (e) { console.debug('yt-ads', e); }
+}
+
 async function applyFingerprint() {
   try {
     const have = await api.scripting.getRegisteredContentScripts({ ids: ['fp-shield'] });
@@ -164,7 +177,7 @@ function applyAll() {
       do {
         again = false;
         await init();
-        await applyRules(); await applyWebRtc(); await applyGpcFlag(); await applyBanner(); await applyFingerprint(); await applyCosmetic(); await applyPageScripts(); await applyAlarms();
+        await applyRules(); await applyWebRtc(); await applyGpcFlag(); await applyBanner(); await applyFingerprint(); await applyCosmetic(); await applyYouTube(); await applyPageScripts(); await applyAlarms();
       } while (again);
     } catch (e) { console.debug('apply', e); } finally { running = null; }
   })();

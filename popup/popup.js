@@ -80,6 +80,9 @@ async function render() {
     ? co.slice(0, 3).map((c) => `<div class="t"><div class="ic">${ic(CAT_ICON[c.cat] || 'ban')}</div><div class="nm"><b>${esc(c.name)}</b><small>${CAT_NAME[c.cat] || c.cat} · ${c.n} request${c.n === 1 ? '' : 's'}</small></div><span class="tag">${ic('check2')}Blocked</span></div>`).join('')
     : `<p class="mut sm">${paused ? 'Nothing is blocked while protection is off.' : 'Nothing blocked yet. Reload the page to see what it tries.'}</p>`;
   $('#seeAll').hidden = co.length <= 3; $('#seeAll').textContent = `See all ${co.length}`;
+  $('#ytRow').hidden = !/(^|\.)(youtube|youtube-nocookie)\.com$/.test(host);
+  $('#tYt').classList.toggle('on', settings.ytAds !== false);
+  $('#ytNote').textContent = settings.ytAds !== false ? 'Removes or skips most video ads' : 'Off. Reload the page to apply';
   $('#tBan').classList.toggle('on', settings.banners !== false);
   $('#tPop').classList.toggle('on', settings.popups !== false && !cfg.popups);
   $('#popNote').textContent = settings.popups === false ? 'Off' : cfg.popups ? 'Allowed on this site' : 'Closes tabs a page opens on its own';
@@ -157,6 +160,7 @@ document.addEventListener('click', async (e) => {
   if (t.id === 'bDetect') return st.cfg.noCosmetic ? change({ type: 'pause', host }, true) : change({ type: 'setSite', host, patch: { noCosmetic: true } }, true);
   if (t.id === 'tBan') return change({ type: 'settings', patch: { banners: st.settings.banners === false } });
   if (t.id === 'allowPop') { e.preventDefault(); return change({ type: 'setSite', host, patch: { popups: true } }); }
+  if (t.id === 'tYt') return change({ type: 'settings', patch: { ytAds: st.settings.ytAds === false } }, true);
   if (t.id === 'tPop') return st.cfg.popups ? change({ type: 'setSite', host, patch: { popups: false } }) : change({ type: 'settings', patch: { popups: st.settings.popups === false } });
   if (t.id === 'tFp') return change({ type: 'settings', patch: { fingerprint: !st.settings.fingerprint } });
   if (t.id === 'aReport') { e.preventDefault(); api.tabs.create({ url: api.runtime.getURL('report/report.html') }); window.close(); return; }

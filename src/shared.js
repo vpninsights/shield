@@ -12,6 +12,7 @@
     gpc: true,             // Global Privacy Control
     banners: true,         // decline cookie banners for you
     popups: true,          // close tabs a page opens on its own
+    ytAds: true,           // remove or skip video ads on YouTube
     fingerprint: false,    // hide canvas, audio and hardware probes (on in Strict)
     weekly: true,          // a notification each Monday with last week's numbers
     pwned: false,          // warn when a password you type is in a known breach (opt in; sends 5 characters of a hash to Have I Been Pwned)

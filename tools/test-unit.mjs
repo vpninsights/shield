@@ -148,7 +148,7 @@ ok(pw.includes('SHA-1') && pw.includes('prefix') && !/sendMessage\([^)]*suffix/.
 ok(S.mergeSettings(null).pwned === false && S.mergeSettings(null).unwrap === true, 'password check is opt in; link unwrapping is on');
 
 // Authorship, licence and the welcome page
-ok(m.author === 'VPNInsights' && /vpninsights\.com/.test(m.homepage_url) && m.version === '1.4.0' && m.name.startsWith('Shield by VPNInsights') && m.name.length <= 75 && m.description.length <= 132 && m.short_name === 'Shield', 'manifest names the author, home page and version');
+ok(m.author === 'VPNInsights' && /vpninsights\.com/.test(m.homepage_url) && m.version === '1.4.1' && m.name.startsWith('Shield by VPNInsights') && m.name.length <= 75 && m.description.length <= 132 && m.short_name === 'Shield', 'manifest names the author, home page and version');
 ok(fs.existsSync(new URL('../LICENSE', import.meta.url)) && /VPNInsights/.test(fs.readFileSync(new URL('../LICENSE', import.meta.url), 'utf8')), 'LICENSE names the holder');
 ok(/Font Awesome/.test(fs.readFileSync(new URL('../NOTICE.md', import.meta.url), 'utf8')) && /CC BY 4\.0/.test(fs.readFileSync(new URL('../NOTICE.md', import.meta.url), 'utf8')), 'NOTICE credits Font Awesome and Have I Been Pwned');
 for (const f of ['src/background.js', 'src/shared.js', 'src/cookie-banner.js', 'src/fp-shield.js', 'src/unwrap-links.js', 'src/password-check.js', 'popup/popup.js', 'options/options.js', 'report/report.js', 'welcome/welcome.js']) ok(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').startsWith('// VPNInsights Shield. Made by VPNInsights'), 'header in ' + f);

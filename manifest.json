@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shield by VPNInsights: Tracker & Cookie Banner Blocker",
   "short_name": "Shield",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Free privacy extension: block trackers, auto-reject cookie banners, stop fingerprinting. No account, no analytics, not a VPN.",
   "author": "VPNInsights",
   "homepage_url": "https://vpninsights.com/shield",
