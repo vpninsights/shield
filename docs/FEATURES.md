@@ -1,6 +1,6 @@
 # Shield by VPNInsights
 
-Full feature list for Shield 1.4.0 (Manifest V3).
+Full feature list for Shield 1.4.2 (Manifest V3).
 
 Made by [VPNInsights](https://vpninsights.com). MIT licence (see `LICENSE`, third-party items in `NOTICE.md`).
 
@@ -43,7 +43,7 @@ node tools/build-rules.mjs   # rebuild rules/ and src/categories.js after editin
 node tools/test-unit.mjs     # 500+ checks on the rules, settings logic and manifest
 node tools/test-chrome.mjs   # loads it into a real headless Chrome and checks blocking, GPC, link cleaning, pause, allow, script control, cleanup, WebRTC
 node tools/errors-chrome.mjs # uses it on real sites, then prints what chrome://extensions lists under Errors. Fails on any error
-node tools/package.mjs       # builds dist/vpninsights-shield-1.4.0-chrome.zip and -firefox.zip
+node tools/package.mjs       # builds dist/vpninsights-shield-1.4.2-chrome.zip and -firefox.zip
 node ../extension/tools/build-icons.mjs  # (run from the repo root) rebuilds popup/icons.js from Font Awesome
 ```
 `test-chrome.mjs` needs Google Chrome (set `CHROME` to its path if it is not in /Applications).
