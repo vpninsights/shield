@@ -45,3 +45,19 @@ main{padding:14px}.pane{display:none;gap:13px}.pane.on{display:grid}
 .chk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chk div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 4px;text-align:center;font-size:11px;color:var(--mut)}.chk .fi{display:block;margin:0 auto 2px;font-size:15px}.chk .good .fi{color:var(--ok)}.chk .bad .fi{color:var(--bad)}.chk .na .fi{color:var(--mut)}
 footer{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}footer a{color:var(--vio);font-weight:700;text-decoration:none}
 .acts.one{grid-template-columns:1fr}.btn.warn{border-color:var(--bad);color:var(--bad)}
+
+/* Tidy pass: same layout and colours, less boxing and less repetition */
+header{padding:11px 14px}
+main{padding:12px 14px}.pane.on{gap:11px}
+.hero{grid-template-columns:64px 1fr;gap:12px}.ring{width:64px;height:64px}.ring b{font-size:22px}.ring small{font-size:8.5px}
+.tiles{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tile{background:none;border-radius:0;padding:8px 4px;border-left:1px solid var(--line)}.tile:first-child{border-left:0}.tile .fi{color:var(--vio)}.tile b{font-size:17px;margin:0}
+.note{padding:8px 11px;align-items:center;margin-bottom:0}.note:not(.w) span{display:none}.note:not(.w) b{color:var(--ok)}.note i{margin-top:0}
+.sec{margin-bottom:6px}
+.trk{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.t{border:0;border-radius:0;border-top:1px solid var(--line);padding:7px 11px}.t:first-child{border-top:0}
+.t .tag{background:none;padding:0;font-size:0;gap:0}.t .tag .fi{font-size:13px}
+.ctl{border-radius:12px}.c{padding:7px 11px}.c small{font-size:11px;line-height:1.35;display:block}
+.btn{padding:8px;font-weight:600}
+.co{border-radius:12px;padding:8px 11px;margin-bottom:7px}.li{padding:5px 0}
+footer{padding:9px 14px}
