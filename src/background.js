@@ -105,6 +105,19 @@ async function applyBanner() {
   } catch (e) { /* older browsers */ }
 }
 
+// Hides the empty boxes left where an ad was blocked. Follows the blocking switch and leaves paused sites alone.
+async function applyCosmetic() {
+  try {
+    const have = await api.scripting.getRegisteredContentScripts({ ids: ['cosmetic'] });
+    if (have.length) await api.scripting.unregisterContentScripts({ ids: ['cosmetic'] });
+    if (!settings.blocking) return;
+    const exclude = Object.entries(settings.sites).filter(([, c]) => S.isPaused(c)).flatMap(([h]) => [`*://${h}/*`]);
+    const script = { id: 'cosmetic', matches: ['http://*/*', 'https://*/*'], css: ['rules/cosmetic.css'], runAt: 'document_start', allFrames: true, persistAcrossSessions: true };
+    if (exclude.length) script.excludeMatches = exclude;
+    await api.scripting.registerContentScripts([script]);
+  } catch (e) { console.debug('cosmetic', e); }
+}
+
 async function applyFingerprint() {
   try {
     const have = await api.scripting.getRegisteredContentScripts({ ids: ['fp-shield'] });
@@ -150,7 +163,7 @@ function applyAll() {
       do {
         again = false;
         await init();
-        await applyRules(); await applyWebRtc(); await applyGpcFlag(); await applyBanner(); await applyFingerprint(); await applyPageScripts(); await applyAlarms();
+        await applyRules(); await applyWebRtc(); await applyGpcFlag(); await applyBanner(); await applyFingerprint(); await applyCosmetic(); await applyPageScripts(); await applyAlarms();
       } while (again);
     } catch (e) { console.debug('apply', e); } finally { running = null; }
   })();

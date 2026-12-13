@@ -21,7 +21,8 @@ You can also load it yourself, see [Try it from source](#try-it-from-source).
 
 ## What it does
 
-- **Blocks trackers and session recorders** from a bundled list of 168 services (`data/lists.json`), using the browser's own blocking rules (declarativeNetRequest).
+- **Blocks ads and trackers** with the EasyPrivacy and EasyList public lists plus our own list of trackers and session recorders, using the browser's own blocking rules (declarativeNetRequest).
+- **Hides the empty boxes** left where an ad was blocked.
 - **Rejects cookie banners.** It presses "reject all" or "necessary only" on common consent pop-ups and never presses accept.
 - **Opens the real link.** It skips redirect links (Google, Facebook, YouTube and others), removes tracking parts such as `utm_` and `fbclid`, and opens AMP pages as the real page.
 - **Privacy grade (A to F) for every page**, with a plain list of the companies that tried to track you.
@@ -77,6 +78,7 @@ Browsers show this warning for every blocker. Shield uses it to block trackers b
 ```bash
 npm install                  # only needed for build:icons
 node tools/build-rules.mjs   # rebuild rules/ and src/categories.js after editing data/lists.json
+node tools/build-filterlists.mjs <folder>  # rebuild the public-list rules from easyprivacy.txt and easylist.txt (do this each release)
 node tools/build-breaches.mjs# refresh the breach list from Have I Been Pwned (monthly)
 node tools/build-icons.mjs   # rebuild popup/icons.js (Font Awesome Free icons as inline SVG)
 node tools/test-unit.mjs     # rules, settings logic, manifest and file checks
@@ -85,7 +87,7 @@ node tools/errors-chrome.mjs # uses it on real sites and fails on any extension 
 node tools/package.mjs       # builds the Chrome and Firefox zips into dist/
 ```
 
-Generated files (do not edit by hand): `src/categories.js`, `src/breaches.js`, `popup/icons.js`, `rules/*.json`.
+Generated files (do not edit by hand): `src/categories.js`, `src/breaches.js`, `popup/icons.js`, `rules/*.json`, `rules/cosmetic.css`.
 
 ## Project layout
 
@@ -94,7 +96,7 @@ manifest.json        Manifest V3
 src/                 background service worker and content scripts
 popup/ options/ report/ welcome/   the extension pages
 rules/               declarativeNetRequest rulesets
-data/                tracker list and company names (compiled by VPNInsights)
+data/                our tracker list and company names (compiled by VPNInsights)
 tools/               build and test scripts
 ```
 
@@ -104,6 +106,6 @@ Bug reports and site-breakage reports are welcome: open an issue with the addres
 
 ## Licence and credits
 
-MIT, see [LICENSE](LICENSE). Third-party items (Font Awesome Free icons, Have I Been Pwned breach names) are listed in [NOTICE.md](NOTICE.md).
+Code: MIT, see [LICENSE](LICENSE). The rules built from EasyList and EasyPrivacy are CC BY-SA 3.0. All third-party items are listed in [NOTICE.md](NOTICE.md).
 
 Shield is made by [VPNInsights](https://vpninsights.com), which tests and reviews VPNs.

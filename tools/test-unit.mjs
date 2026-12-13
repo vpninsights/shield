@@ -39,7 +39,7 @@ ok(S.isPaused({ paused: true, pausedUntil: 50 }, 10) && !S.isPaused({ paused: tr
 
 // the static rule files
 const VALID = new Set(['block', 'allow', 'allowAllRequests', 'redirect', 'upgradeScheme', 'modifyHeaders']);
-for (const f of ['trackers', 'params', 'gpc', 'https', 'referer']) {
+for (const f of ['trackers', 'params', 'gpc', 'https', 'referer', 'easyprivacy', 'easylist']) {
   const r = J(`rules/${f}.json`);
   ok(Array.isArray(r) && r.length > 0, f + ' not empty');
   ok(idsUnique(r), f + ' unique ids');
@@ -50,6 +50,12 @@ for (const f of ['trackers', 'params', 'gpc', 'https', 'referer']) {
     for (const d of x.condition.requestDomains || []) ok(d === d.toLowerCase() && !/[\s/]/.test(d), f + ' domain ' + d);
   }
 }
+// the public lists: they must load within the browser's guaranteed rule limit and never beat a person's own Allow or pause
+const pub = [...J('rules/easyprivacy.json'), ...J('rules/easylist.json')];
+ok(pub.length < 30000 - 200, 'public list rules fit the guaranteed limit: ' + pub.length);
+ok(pub.every((r) => r.priority < 900), 'list rules stay below a person\'s own allow (900) and a paused site (1000)');
+ok(pub.every((r) => r.condition.urlFilter === undefined || /^[\x21-\x7e]+$/.test(r.condition.urlFilter)), 'url filters are plain ASCII');
+ok(!pub.some((r) => r.action.type === 'block' && (r.condition.requestDomains || []).some((d) => /^(google|youtube|facebook|github|cloudflare|gstatic|wikipedia)\.(com|org)$/.test(d)) && !r.condition.initiatorDomains), 'no everyday site is blocked outright');
 const t = J('rules/trackers.json'); const all = t.flatMap((r) => r.condition.requestDomains || []);
 ok(all.length > 150 && new Set(all).size === all.length, 'tracker domains unique, ' + all.length);
 ok(all.includes('google-analytics.com') && all.includes('hotjar.com') && all.includes('doubleclick.net'), 'known trackers present');
@@ -58,7 +64,7 @@ ok(J('rules/params.json')[0].action.redirect.transform.queryTransform.removePara
 
 // manifest
 const m = J('manifest.json');
-ok(m.manifest_version === 3 && m.declarative_net_request.rule_resources.length === 6, 'manifest');
+ok(m.manifest_version === 3 && m.declarative_net_request.rule_resources.length === 8, 'manifest');
 for (const r of m.declarative_net_request.rule_resources) ok(fs.existsSync(new URL('../' + r.path, import.meta.url)), 'ruleset file ' + r.path);
 for (const p of Object.values(m.icons)) ok(fs.existsSync(new URL('../' + p, import.meta.url)), 'icon ' + p);
 ok(!m.background.scripts && !m.browser_specific_settings, 'Chrome manifest has no Firefox-only keys');
@@ -142,7 +148,7 @@ ok(pw.includes('SHA-1') && pw.includes('prefix') && !/sendMessage\([^)]*suffix/.
 ok(S.mergeSettings(null).pwned === false && S.mergeSettings(null).unwrap === true, 'password check is opt in; link unwrapping is on');
 
 // Authorship, licence and the welcome page
-ok(m.author === 'VPNInsights' && /vpninsights\.com/.test(m.homepage_url) && m.version === '1.3.3' && m.name.startsWith('Shield by VPNInsights') && m.name.length <= 75 && m.description.length <= 132 && m.short_name === 'Shield', 'manifest names the author, home page and version');
+ok(m.author === 'VPNInsights' && /vpninsights\.com/.test(m.homepage_url) && m.version === '1.4.0' && m.name.startsWith('Shield by VPNInsights') && m.name.length <= 75 && m.description.length <= 132 && m.short_name === 'Shield', 'manifest names the author, home page and version');
 ok(fs.existsSync(new URL('../LICENSE', import.meta.url)) && /VPNInsights/.test(fs.readFileSync(new URL('../LICENSE', import.meta.url), 'utf8')), 'LICENSE names the holder');
 ok(/Font Awesome/.test(fs.readFileSync(new URL('../NOTICE.md', import.meta.url), 'utf8')) && /CC BY 4\.0/.test(fs.readFileSync(new URL('../NOTICE.md', import.meta.url), 'utf8')), 'NOTICE credits Font Awesome and Have I Been Pwned');
 for (const f of ['src/background.js', 'src/shared.js', 'src/cookie-banner.js', 'src/fp-shield.js', 'src/unwrap-links.js', 'src/password-check.js', 'popup/popup.js', 'options/options.js', 'report/report.js', 'welcome/welcome.js']) ok(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').startsWith('// VPNInsights Shield. Made by VPNInsights'), 'header in ' + f);

@@ -1,11 +1,12 @@
 # Shield by VPNInsights
 
-Full feature list for Shield 1.3.3 (Manifest V3).
+Full feature list for Shield 1.4.0 (Manifest V3).
 
 Made by [VPNInsights](https://vpninsights.com). MIT licence (see `LICENSE`, third-party items in `NOTICE.md`).
 
 ## What it does
-- Blocks ads, analytics, social trackers and session recorders from a bundled list of 168 well known services (`data/lists.json`).
+- Blocks ads and trackers with EasyPrivacy and EasyList (CC BY-SA 3.0, see `NOTICE.md`) plus our own list of analytics, social trackers and session recorders (`data/lists.json`). The lists are bundled and update with each release.
+- Hides the empty boxes left where an ad was blocked (general rules only; skipped on paused sites).
 - Removes tracking parts from links (utm_*, fbclid, gclid and 40 more).
 - Sends the Global Privacy Control signal and sets `navigator.globalPrivacyControl`.
 - NoScript-style script control per site: allow all, block other sites' scripts, block all. Allow or block single domains.
@@ -38,7 +39,7 @@ node tools/build-rules.mjs   # rebuild rules/ and src/categories.js after editin
 node tools/test-unit.mjs     # 500+ checks on the rules, settings logic and manifest
 node tools/test-chrome.mjs   # loads it into a real headless Chrome and checks blocking, GPC, link cleaning, pause, allow, script control, cleanup, WebRTC
 node tools/errors-chrome.mjs # uses it on real sites, then prints what chrome://extensions lists under Errors. Fails on any error
-node tools/package.mjs       # builds dist/vpninsights-shield-1.3.3-chrome.zip and -firefox.zip
+node tools/package.mjs       # builds dist/vpninsights-shield-1.4.0-chrome.zip and -firefox.zip
 node ../extension/tools/build-icons.mjs  # (run from the repo root) rebuilds popup/icons.js from Font Awesome
 ```
 `test-chrome.mjs` needs Google Chrome (set `CHROME` to its path if it is not in /Applications).

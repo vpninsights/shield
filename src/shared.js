@@ -265,7 +265,7 @@
 
   // Which of the static rule files should be on.
   function enabledRulesets(s) {
-    return { trackers: !!s.blocking, params: !!s.params, gpc: !!s.gpc, https: !!s.https, referer: !!s.referer, amp: !!s.unwrap };
+    return { trackers: !!s.blocking, easyprivacy: !!s.blocking, easylist: !!s.blocking, params: !!s.params, gpc: !!s.gpc, https: !!s.https, referer: !!s.referer, amp: !!s.unwrap };
   }
 
   const api = { SITE, DEFAULTS, LEVELS, mergeSettings, hostOf, siteOf, categoryOf, companyOf, cleanUrl, gradePage, dayKey, addBlocked, addVisit, addBanner, trimReport, shiftDay, streakOf, weekSummary, pickTip, breachFor, parseRuleList, buildCustomRules, unwrapUrl, REDIRECTORS, isPaused, buildDynamicRules, enabledRulesets };
