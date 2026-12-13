@@ -46,7 +46,7 @@ for (let i = 0; i < 40 && !sw; i++) {
   for (const x of t) {
     const s = (await cdp('Target.attachToTarget', { targetId: x.targetId, flatten: true })).result.sessionId;
     const name = await evalIn(s, 'chrome.runtime.getManifest().name').catch(() => '');
-    if (name === 'Shield by VPNInsights: Tracker & Cookie Banner Blocker') { sw = x; swS = s; break; }
+    if (name === 'Shield by VPNInsights: Ad & Pop-up Blocker') { sw = x; swS = s; break; }
   }
   if (!sw) await sleep(400);
 }

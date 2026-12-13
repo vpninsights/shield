@@ -10,7 +10,6 @@ for (const target of ['chrome', 'firefox']) {
   for (const f of FILES) fs.cpSync(path.join(root, f), path.join(tmp, f), { recursive: true });
   const mm = JSON.parse(JSON.stringify(m));
   if (target === 'firefox') {
-    mm.name = 'Shield by VPNInsights: Tracker Blocker';   // Firefox Add-ons allows 50 characters
     mm.background = { scripts: ['src/categories.js', 'src/breaches.js', 'src/popup-list.js', 'src/shared.js', 'src/background.js'] };
     mm.browser_specific_settings = { gecko: { id: 'shield@vpninsights.com', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } }, gecko_android: { strict_min_version: '142.0' } };
     delete mm.minimum_chrome_version;

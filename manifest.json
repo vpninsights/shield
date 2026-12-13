@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Shield by VPNInsights: Tracker & Cookie Banner Blocker",
+  "name": "Shield by VPNInsights: Ad & Pop-up Blocker",
   "short_name": "Shield",
   "version": "1.4.1",
-  "description": "Free privacy extension: block trackers, auto-reject cookie banners, stop fingerprinting. No account, no analytics, not a VPN.",
+  "description": "Block ads, trackers and pop-up tabs, cut most YouTube video ads and decline cookie banners. Free, no account. Not a VPN.",
   "author": "VPNInsights",
   "homepage_url": "https://vpninsights.com/shield",
   "minimum_chrome_version": "111",
