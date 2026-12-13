@@ -1,6 +1,6 @@
 {
   "name": "shield-by-vpninsights",
-  "version": "1.3.3",
+  "version": "1.4.1",
   "private": true,
   "description": "Shield by VPNInsights: a free, open-source privacy extension. Blocks trackers, rejects cookie banners, cleans links. No account, no analytics. Not a VPN.",
   "license": "MIT",
