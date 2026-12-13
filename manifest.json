@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Shield by VPNInsights: Ad & Pop-up Blocker",
+  "name": "Shield Ad Blocker: Block Ads & Pop-ups",
   "short_name": "Shield",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Block ads, trackers and pop-up tabs, cut most YouTube video ads and decline cookie banners. Free, no account. Not a VPN.",
   "author": "VPNInsights",
   "homepage_url": "https://vpninsights.com/shield",
