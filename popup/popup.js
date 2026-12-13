@@ -69,7 +69,7 @@ async function render() {
   const cookies = await cookieCount(host);
   $('#tiles').safeHTML = [['ban', tab.count || 0, 'Blocked'], ['building', co.length, 'Companies'], ['cookie', cookies, 'Cookies'], ['code', third, 'Scripts']].map(([i, n, l]) => `<div class="tile">${ic(i)}<b>${n}</b><small>${l}</small></div>`).join('');
   let notes = '';
-  if (cfg.noCosmetic) notes += `<div class="note w">${ic('warn')}<div><b>Ad-box hiding is off on this site</b><span>Still seeing the warning? Press "Site detects my blocker?" again to turn Shield off here.</span></div></div>`;
+  if (cfg.noCosmetic) notes += `<div class="note w">${ic('warn')}<div><b>Ad-box hiding is off on this site</b><span>Still seeing the warning? Press "Site detects my blocker?" again to turn Shield off here. <a href="#" id="fixCos">Turn blocking back on</a></span></div></div>`;
   if (tab.popup) notes += `<div class="note w">${ic('ban')}<div><b>Pop-up tab closed${tab.popup.n > 1 ? ` (${tab.popup.n})` : ''}</b><span>This page tried to open ${esc(tab.popup.host)}. <a href="#" id="allowPop">Allow pop-ups on this site</a></span></div></div>`;
   if (tab.banner) notes += `<div class="note">${ic('cookie')}<div><b>Cookie banner declined</b><span>Shield pressed "reject" for you on this page.</span></div></div>`;
   if (!paused && g.leaked) notes += `<div class="note w">${ic('warn')}<div><b>${g.leaked} known tracker${g.leaked === 1 ? ' is' : 's are'} still running</b><span>You allowed ${g.leaked === 1 ? 'it' : 'them'}, or the site's scripts are open. See the Trackers tab.</span></div></div>`;
@@ -81,8 +81,8 @@ async function render() {
     : `<p class="mut sm">${paused ? 'Nothing is blocked while protection is off.' : 'Nothing blocked yet. Reload the page to see what it tries.'}</p>`;
   $('#seeAll').hidden = co.length <= 3; $('#seeAll').textContent = `See all ${co.length}`;
   $('#ytRow').hidden = !/(^|\.)(youtube|youtube-nocookie)\.com$/.test(host);
-  $('#tYt').classList.toggle('on', settings.ytAds !== false);
-  $('#ytNote').textContent = settings.ytAds !== false ? 'Removes or skips most video ads' : 'Off. Reload the page to apply';
+  $('#tYt').classList.toggle('on', settings.ytAds !== false && !cfg.noCosmetic);
+  $('#ytNote').textContent = cfg.noCosmetic ? 'Off on this site. Tap to turn back on' : settings.ytAds !== false ? 'Removes or skips most video ads' : 'Off. Reload the page to apply';
   $('#tBan').classList.toggle('on', settings.banners !== false);
   $('#tPop').classList.toggle('on', settings.popups !== false && !cfg.popups);
   $('#popNote').textContent = settings.popups === false ? 'Off' : cfg.popups ? 'Allowed on this site' : 'Closes tabs a page opens on its own';
@@ -160,6 +160,8 @@ document.addEventListener('click', async (e) => {
   if (t.id === 'bDetect') return st.cfg.noCosmetic ? change({ type: 'pause', host }, true) : change({ type: 'setSite', host, patch: { noCosmetic: true } }, true);
   if (t.id === 'tBan') return change({ type: 'settings', patch: { banners: st.settings.banners === false } });
   if (t.id === 'allowPop') { e.preventDefault(); return change({ type: 'setSite', host, patch: { popups: true } }); }
+  if (t.id === 'fixCos') { e.preventDefault(); return change({ type: 'setSite', host, patch: { noCosmetic: false } }, true); }
+  if (t.id === 'tYt' && st.cfg.noCosmetic) return change({ type: 'setSite', host, patch: { noCosmetic: false } }, true);
   if (t.id === 'tYt') return change({ type: 'settings', patch: { ytAds: st.settings.ytAds === false } }, true);
   if (t.id === 'tPop') return st.cfg.popups ? change({ type: 'setSite', host, patch: { popups: false } }) : change({ type: 'settings', patch: { popups: st.settings.popups === false } });
   if (t.id === 'tFp') return change({ type: 'settings', patch: { fingerprint: !st.settings.fingerprint } });

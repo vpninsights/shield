@@ -381,7 +381,7 @@ async function handle(msg, _sender) {
     case 'setSite': { Object.assign(siteCfg(msg.host), msg.patch); tidy(msg.host); break; }
     case 'pause': {
       const c = siteCfg(msg.host);
-      if (msg.minutes) { c.paused = true; c.pausedUntil = Date.now() + msg.minutes * 60000; } else if (msg.off) { c.paused = false; c.pausedUntil = 0; } else { c.paused = true; c.pausedUntil = 0; }
+      if (msg.minutes) { c.paused = true; c.pausedUntil = Date.now() + msg.minutes * 60000; } else if (msg.off) { c.paused = false; c.pausedUntil = 0; c.noCosmetic = false; } else { c.paused = true; c.pausedUntil = 0; }
       tidy(msg.host); break;
     }
     case 'domain': {
